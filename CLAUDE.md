@@ -7,7 +7,7 @@ PF1e Summon Nature's Ally combat tool.
 | File | Role |
 |------|------|
 | `README.md` | What this is, how to run it, rules implemented |
-| `TODO.md` | Canonical backlog — all planned work lives here |
+| `TODO.md` | Repo board: designed code work only (build chunks, done = ticked). Bugs, ideas, refactors, deployment and anything waiting on Jameson are notes in the vault `Projects/Summon Manager/Backlog/` |
 | `CLAUDE.md` | Coding conventions, correctness constraints, gotchas (this file) |
 | `index.html` | HTML shell (~130 lines) — structure only, links to CSS/JS |
 | `style.css` | All CSS — tokens, fonts (base64), component styles, animations, breakpoints |
@@ -18,9 +18,9 @@ PF1e Summon Nature's Ally combat tool.
 
 ### Workflow
 
-- **Before starting work**: check `TODO.md` for current priorities and checkboxes.
+- **Before starting work**: check `TODO.md` for the open build chunks, and `python3 ~/.claude/scripts/open-items.py "Summon Manager"` for bugs and other open items.
 - **After completing a feature**: tick the checkbox in `TODO.md`. If the item wasn't listed, add it as checked.
-- **New ideas during work**: add to the appropriate section in `TODO.md` (Next Up / Architecture / Features / Ideas).
+- **New ideas and bugs during work**: file a note in the vault `Projects/Summon Manager/Backlog/` (`type: idea` or `type: bug`, template `Templates/Backlog Item.md`). Add to `TODO.md` only a chunk that `ABILITY-PLAN.md` or `RAW-CORRECTNESS-SPEC.md` already designs.
 - **Design preferences** (layout philosophy, typography, interaction patterns) are in auto-memory, not in repo files.
 
 ## Path Constants

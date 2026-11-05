@@ -1,0 +1,8 @@
+# Shared closeout manifest, read by ~/.claude/scripts/closeout.py (contract: vault Areas/Claude/Step 3C contract.md).
+# Keys: project (registry entry name), step (skill:<name>, command:<name> or script:<path>), notes (never|allowed), rollup (true|false), skip (list of {step, reason}).
+# Code repo: open items stay on the repo board TODO.md (designed code work only); the step counts it for the rollup row on the vault hub (registry hub field).
+# Own manifest on purpose: the nearest manifest wins, and the Serpents Skull campaign one above would otherwise apply.
+project: "Summon Manager"
+step: script:scripts/closeout-step.py
+notes: allowed
+rollup: true

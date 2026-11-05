@@ -1,5 +1,7 @@
 # Backlog
 
+Designed code work only: ticked history plus the open build chunks below. Everything else (bugs, ideas, refactors, deployment, items waiting on Jameson) is a note in the vault `Projects/Summon Manager/Backlog/`, listed by `Backlog.base` or `python3 ~/.claude/scripts/open-items.py "Summon Manager"`. A chunk is designed when `ABILITY-PLAN.md` or `RAW-CORRECTNESS-SPEC.md` defines it.
+
 ## Next Up
 - [x] Dock rework — move summon/setup into bottom dock as tray tabs. Tab order left-to-right: Summon | Buffs | Dismissed | Setup. Summon tab is visually prominent (right-aligned or larger). Tabs styled as notch cutouts *into* the dock — tray pulls up through the notch, tab is the handle. Subtle inset depth, not skeuomorphic. Fix dock spacing overall.
 - [x] Rename "Trash" → "Dismissed" throughout UI and code (bundle with dock rework)
@@ -27,19 +29,11 @@
 - [x] CMB feat lines in ability section — Bull Rush, Overrun, Sunder, Awesome Blow, Greater variants
 - [x] Bleeding/Staggering Critical — conditional legend text on crit confirm
 - [x] Web ranged touch attack — parsed from Special_Attacks, attack row + entangle, DC/HP legend
-- [ ] Grab -20 hold option — creature takes -20 CMB to avoid grappled condition, can full attack + maintain. Only constrict dmg (no auto grab-attack dmg). Surface for high-CMB creatures only?
 - [x] Power Attack damage multiplies on crit — was added to `dmgBase` once but omitted from the `*extraMults` term, so a ×2 crit applied PA ×1. Fixed in the standard attack path (`computeRoll`); regression test added. NOTE: the **powerful-charge gore** crit path (`computeRoll` ~line 685) has the same PA-not-multiplied gap — niche, fix with its own test.
 - [x] Flanking +2 leaks onto ranged attack rows — FIXED: melee-only attack bonuses (flanking, Animal Growth's Str-driven +3) tracked as `b.meleeOnlyAtk` in `computeRoll` and subtracted in `buildRangedRow`; Earth/Water Mastery still applies to a thrown rock. Regression test added (giant spider bite vs web). Rules: `RAW-CORRECTNESS-SPEC.md` §2.
 - [x] Apply buff AC mods to displayed card AC — DONE: `effAC(c)`/`acDelta(c)` helpers; card AC + statblock AC show `c.ac + b.ac` with `.ac-up`/`.ac-down` color + a "Base AC N, buffs ±X" title. Added `ac:1` to the `haste` BD entry (dodge). Verified live: rage 14→12, haste 14→15, both→13 (dodge stacks). (+1 Reflex is the deferred saves item.) Rules: `RAW-CORRECTNESS-SPEC.md` §3.
 - [x] **RAW: natural-attack Str-to-damage multiplier** — DONE. `b.d` still carries Str-boost buffs at the PRIMARY rate (rage +1, Animal Growth +4); per melee row `computeRoll` applies `strInc(baseStrMod, strModDelta, m) − strModDelta` to shift only the Str portion to the attack's real multiplier — secondary ×½, lone natural attack ×1½ (helpers `strMultipliers`/`strContrib`/`strInc`/`natType`). Primary rows and all auto/ranged rows unchanged (zero regression). Classification uses the spec §1 default table (statblock per-creature overrides NOT tracked — documented limitation). Verified live: grown Crocodile bite +4 Str, tail slap +2 (half). Tests added. Rules: `RAW-CORRECTNESS-SPEC.md` §1.
-- [ ] **RAW: buff bonuses on displayed saves (DEFERRED — lowest value)** — `b.s` is computed but applied to nothing; the card renders static `c.fort/ref/will` (app.js ~1708). RAW-correct means per-save-*type* contributions: bless = +1 morale vs **fear only**, prayer/heroism = all three saves, rage spell = Will only, haste = +1 dodge **Reflex only**. Deferred because saves are a reference readout the app never rolls against (unlike AC). Rules: `RAW-CORRECTNESS-SPEC.md` §3–4.
-- [ ] **Trample is its own subsystem, not a Str-multiplier natural attack** — when the Str-multiplier work above lands, ensure trample auto-rows are NOT run through primary/secondary classification. RAW trample = 1½× Str, one die per action, separate Reflex-half save (`RAW-CORRECTNESS-SPEC.md` §1 note). Verify against how `computeRoll` currently builds the trample auto-row.
-- [ ] Conditions system (sickened, blind, paralyzed)
 - [x] Effect damage rendering inline — superseded by spell cards (alert removed)
-- [ ] Versatile Summoning feat in setup (Aerial/Aqueous/Chthonic/Dark/Fiery templates)
-- [ ] Poison expanded info — onset, frequency, cure, specific ability damage in legend
-- [ ] Bulette pounce — "Leap" ability is a conditional pounce (DC 20 Acrobatics, claws only, no bite). Needs `pounce` in Special_Attacks or custom Leap toggle logic.
-- [ ] Stirge attach-only attack — `touch +7 (attach)` has no damage dice (correct per PF1e). Suppress empty damage column for attach-only attacks.
 
 ## Polish
 - [x] HP numpad tap target — HP bar is now clickable with expanded touch area
@@ -52,7 +46,6 @@
 - [x] Visual revamp Phase 8 — Polish: centered grid, dead CSS removal, warm HP text, phone breakpoint (280px centered)
 - [x] Visual revamp Phase 7 — Stat Block Popover: centered popover on creature name tap, replaces inline show-stats expand
 - [x] Statblock popup vs expand — implemented as modal/popup overlay. Scrim click, × button, Escape to dismiss. No grid reflow.
-- [ ] iPad Mini 5th gen pass — verify all layouts, touch targets, and trays in 1024×768 landscape + portrait
 - [x] Dock 820px breakpoint — shrink action buttons instead of tray tab notches
 - [x] Buffs tray container spacing fix — row-gap on chip-row, ::before pulled out of flex flow
 
@@ -61,10 +54,6 @@
 - [x] CSS/JS separation — all inline styles migrated to CSS. HP bar uses raw custom properties (`--hp-cur`, `--hp-max`) with CSS `calc()`. Dropdown stats, buff popup text use CSS classes. Zero inline `style=` rules remain.
 - [x] Dead card wrapper — moved inline style to `.dead-wrap` CSS class
 - [x] DRY refactor — extracted parseAbilityDmg(), preRoll auto-damage loop, buildAutoRow(), buildRangedRow(), EXTRA_LEGENDS. Test harness (70 tests, `node test.js`).
-- [ ] Dead creatures: [x] dismiss to Dismissed tray (current sideways layout is fine)
-- [ ] updTiers() called inside render() rebuilds dropdown every render — only needed when slot/tier selection changes.
-- [ ] Global function namespace — consider namespacing (e.g., `App.doSummon()`) as function count grows.
-- [ ] Error boundary — try/catch around renderCard() with fallback "error" card to prevent one bad creature from blanking the board.
 
 ## Ability Surfacing — see `ABILITY-PLAN.md` for full plan
 
@@ -104,18 +93,3 @@
 ### Tier 3 (new interaction patterns)
 - [ ] Cleave / Great Cleave inline row action — button on attack row, spawns new roll on click. Great Cleave chains.
 - [ ] Swallow Whole popover (8 creatures) — grapple sub-state overlay with escape mechanics
-- [ ] Engulf (Giant Flytrap) — grapple + acid/round, like swallow whole
-
-## Refactor (future)
-- [ ] Triggered buff system migration — annotate existing hardcoded conditional logic (constrict, rake, pounce, death at 0 HP) as candidates for trigger system unification
-
-## Deployment & Portability
-- [ ] `build.py` — inline script that concatenates style.css, bestiary.js, app.js into index.html → produces single `sna-manager.html`. Keep 4-file split for dev, single file for deploy.
-- [ ] PWA support — add `manifest.json` + minimal service worker for offline caching and iPad "Add to Home Screen" with app icon. Layered on top of build output.
-- [ ] iCloud / AirDrop workflow — document how to drop built file into iCloud Drive or AirDrop to iPad for zero-server usage.
-
-## Future
-- [ ] Spell layer — broader spell management beyond quick buttons (spell slots, concentration tracking, CL overrides, full spell list from Battlefield-Entities-Reference.md)
-- [ ] Expanded spell/item support (wand charges, figurine activation, overrideable CL)
-- [ ] SNA 7-9 community tier ratings
-- [ ] Expand beyond SNA to Summon Monster etc.

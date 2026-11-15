@@ -2347,6 +2347,34 @@ const COMPANION_DATA = {
       Space:'5 ft.', Reach:'5 ft.',
     },
   }},
+  // Stop-gap so a wizard can run an undead under Command Undead. Source: Archives of Nethys, Bestiary p. 256.
+  // Str and Con are "—" (incorporeal undead); stored as 10 so the modifier math yields 0.
+  spectre: { sna_level:0, data:{
+    name:'Spectre', type:'undead', size:'Medium', cr:'7', source:'companion',
+    is_alternate:false, pfsrd_url:'https://aonprd.com/MonsterDisplay.aspx?ItemName=Spectre',
+    special_abilities:[
+      {name:'Incorporeal', desc:'Immune to nonmagical attacks; magic weapons and spells take a 50% miss chance, except force effects and ghost touch. Passes through solid objects.'},
+      {name:'Energy Drain (Su)', desc:'Touch bestows 2 negative levels. Fort DC 16 removes a negative level after 24 hours.'},
+      {name:'Create Spawn (Su)', desc:'Humanoids slain by a spectre rise as spectres after 1d4 rounds: -2 on d20 rolls, -2 hp per HD, drain 1 level per touch. Controlled by their creator until it dies.'},
+      {name:'Unnatural Aura (Su)', desc:'Animals within 30 ft. will not willingly approach and panic if forced. DC 25 Handle Animal, Ride, or wild empathy calms them.'},
+      {name:'Sunlight Powerlessness (Ex)', desc:'In natural sunlight (not the daylight spell) a spectre flees, cannot attack, and is staggered.'},
+      {name:'Resurrection Vulnerability (Su)', desc:'Raise dead or a similar spell destroys a spectre unless it makes a Will save.'},
+    ],
+    combat_card:{
+      AC:15, AC_breakdown:'15, touch 15, flat-footed 12 (+2 deflection, +3 Dex)',
+      HP:52, HD:'8d8+16', Fort:4, Ref:5, Will:9, Speed:'fly 80 ft. (perfect)',
+      Melee:'incorporeal touch +10 (1d8 plus energy drain)',
+      CMB:6, CMB_full:'+6', CMD:21, CMD_full:'21',
+      Special_Attacks:'create spawn, energy drain (2 levels, DC 16)',
+      Special_Qualities:'incorporeal, channel resistance +2, darkvision 60 ft., unnatural aura, resurrection vulnerability, sunlight powerlessness',
+    },
+    full_statblock:{
+      Str:10, Dex:16, Con:10, Int:14, Wis:16, Cha:15, BAB:6,
+      Feats:'Blind-Fight, Improved Initiative, Skill Focus (Perception), Weapon Focus (touch)',
+      Skills:'Fly +11, Intimidate +13, Knowledge (history) +10, Knowledge (religion) +13, Perception +17, Stealth +14, Survival +11',
+      Space:'5 ft.', Reach:'5 ft.',
+    },
+  }},
 };
 
 // ═══ INIT ═══

@@ -757,6 +757,25 @@ suite('Str multiplier: pipeline (Crocodile bite vs tail slap under Animal Growth
   eq(tail1.buffDmg, 2, 'grown tail slap gets half Str (+2)');
 }
 
+// ── Spectre (stop-gap ally for a wizard) ──
+suite('spectre');
+{
+  const bE = app.B['spectre'];
+  ok(bE, 'Spectre registered in B');
+  eq(bE.sna_level, 0, 'Spectre sna_level 0 (out of summon dropdown)');
+  const c = app.mkCreature(bE, false);
+  eq(c.name, 'Spectre', 'name');
+  eq(c.maxHp, 52, 'HP 52');
+  eq(c.ac, 15, 'AC 15');
+  eq(c.cmd, 21, 'CMD 21');
+  eq(c.attacks.length, 1, 'one incorporeal touch');
+  eq(c.attacks[0].bonus, 10, 'touch +10');
+  eq(c.attacks[0].dmg, '1d8', 'touch 1d8');
+  eq(app.hdCount(c.hd), 8, 'HD 8');
+  const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
+  ok(html.includes("addCompanion('spectre')"), 'Spectre button in Allies row');
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

@@ -2405,7 +2405,7 @@ const COMPANION_DATA = {
     },
   }},
   // Familiar for a wizard with Improved Familiar (7th level). Source: Archives of Nethys, Familiar Folio p. 28.
-  // Scaled for the wizard master (level 10, BAB 5, base saves Fort 3 / Ref 5 / Will 7, 60 max HP) per the familiar rules:
+  // Scaled for the wizard master (level 10, BAB 5, arcanist base saves Fort 3 / Ref 3 / Will 7, 60 max HP) per the familiar rules:
   // hp = half master's, attack = master's BAB, save = better base + own ability mod, natural armor +5, Int 10.
   // Base statblock was AC 15 / HP 19 / claws +4 / Fort +4 Ref +6 Will +2 / CMB +4 CMD 13 / Int 11.
   caitsith: { sna_level:0, data:{
@@ -2419,7 +2419,7 @@ const COMPANION_DATA = {
     ],
     combat_card:{
       AC:20, AC_breakdown:'20, touch 15, flat-footed 17 (+3 Dex, +2 size, +5 natural)',
-      HP:30, HD:'10 (master level)', Fort:4, Ref:8, Will:8, Speed:'30 ft.',
+      HP:30, HD:'10 (master level)', Fort:4, Ref:6, Will:8, Speed:'30 ft.',
       Melee:'2 claws +6 (1d2-1 plus no luck), bite +6 (1d3-1)',
       CMB:6, CMB_full:'+6', CMD:15, CMD_full:'15',
       Special_Attacks:'false curse (DC 15)',

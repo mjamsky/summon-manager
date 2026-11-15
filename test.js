@@ -806,7 +806,7 @@ suite('cait sith');
   eq(c.maxHp, 30, 'HP 30 (half of master 60)');
   eq(c.ac, 20, 'AC 20 (+5 natural at master level 10)');
   eq(c.cmd, 15, 'CMD 15 (BAB 5)');
-  eq(c.fort, 4, 'Fort +4 (master base 3 + Con 1)'); eq(c.ref, 8, 'Ref +8 (master base 5 + Dex 3)'); eq(c.will, 8, 'Will +8 (master base 7 + Wis 1)');
+  eq(c.fort, 4, 'Fort +4 (master base 3 + Con 1)'); eq(c.ref, 6, 'Ref +6 (base 3 either way + Dex 3)'); eq(c.will, 8, 'Will +8 (master base 7 + Wis 1)');
   eq(c.attacks.length, 3, 'two claws + bite');
   ok(c.attacks.every(a => a.bonus === 6), 'all attacks +6 (BAB 5, Str -1, Tiny +2)');
   eq(app.hdCount(c.hd), 10, 'HD counts as master level 10');

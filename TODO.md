@@ -26,7 +26,8 @@ Designed code work only: ticked history plus the open build chunks below. Everyt
 - [x] Combat Reflexes AoO count is 1 + Dex bonus (`aooCount()`), not the Dex bonus alone; Zerda shows 5. RAW: the feat's AoOs are additional to the normal one.
 - [x] Zerda synced to the vault build (2026-10-19/21): bite +11/+6 (Weapon Finesse), 9d8, AC 24 / touch 16 / flat-footed 19 with Bracers of Armor +1, feats, fennec senses (blindsense, no scent), Desert Runner and Sand Hunter, skills (Stealth +13, Linguistics -2). Tests in `test.js`.
 - [x] Spectre ally button — stop-gap for a wizard controlling it with Command Undead. Statblock (Archives of Nethys, Bestiary p. 256) in `COMPANION_DATA.spectre`, button beside Zerda in the Allies row. Abilities are legend text only (energy drain, create spawn, incorporeal not automated). Tests in `test.js`.
-- [x] Cait Sith familiar ally button — Familiar Folio p. 28 (AoN) base statblock in `COMPANION_DATA.caitsith`, beside Zerda and Spectre. Master-level familiar scaling (hp, natural armor, saves) not applied. Abilities are legend text only. Tests in `test.js`.
+- [x] Cait Sith familiar ally button — Familiar Folio p. 28 (AoN) statblock in `COMPANION_DATA.caitsith`, beside Zerda and Spectre, scaled for the wizard master (level 10, BAB 5, base saves 3/5/7, 60 HP): HP 30, AC 20, attacks +6, saves +4/+8/+8. Abilities are legend text only. Tests in `test.js`.
+- [x] Spectre Spawn ally button — Create Spawn applied to the Spectre statblock (-2 on d20 rolls and checks, -2 hp per HD, 1-level drain; AC, CMD, DCs unchanged). `COMPANION_DATA.spectrespawn`, button beside Spectre. Tests in `test.js`.
 - [x] Disease + Stun pip icons
 - [x] CMB feat lines in ability section — Bull Rush, Overrun, Sunder, Awesome Blow, Greater variants
 - [x] Bleeding/Staggering Critical — conditional legend text on crit confirm

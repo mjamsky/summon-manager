@@ -776,6 +776,25 @@ suite('spectre');
   ok(html.includes("addCompanion('spectre')"), 'Spectre button in Allies row');
 }
 
+// ── Spectre spawn (Create Spawn: -2 d20, -2 hp/HD, 1 level drain) ──
+suite('spectre spawn');
+{
+  const bE = app.B['spectrespawn'], base = app.B['spectre'];
+  ok(bE, 'Spectre Spawn registered in B');
+  eq(bE.sna_level, 0, 'sna_level 0 (out of summon dropdown)');
+  const c = app.mkCreature(bE, false), b = app.mkCreature(base, false);
+  eq(app.hdCount(c.hd), app.hdCount(b.hd), 'same HD as the spectre');
+  eq(c.maxHp, b.maxHp - 2 * app.hdCount(b.hd), 'HP is -2 per HD');
+  eq(c.attacks[0].bonus, b.attacks[0].bonus - 2, 'touch -2');
+  eq(c.fort, b.fort - 2, 'Fort -2'); eq(c.ref, b.ref - 2, 'Ref -2'); eq(c.will, b.will - 2, 'Will -2');
+  eq(c.cmb, b.cmb - 2, 'CMB -2 (d20 roll)');
+  eq(c.ac, b.ac, 'AC unchanged'); eq(c.cmd, b.cmd, 'CMD unchanged (not a roll)');
+  eq(c.attacks[0].dmg, b.attacks[0].dmg, 'touch damage unchanged');
+  ok(/1 level/.test(bE.data.combat_card.Special_Attacks), 'energy drain is 1 level');
+  const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
+  ok(html.includes("addCompanion('spectrespawn')"), 'Spectre Spawn button in Allies row');
+}
+
 // ── Cait Sith familiar (ally) ──
 suite('cait sith');
 {
@@ -784,12 +803,13 @@ suite('cait sith');
   eq(bE.sna_level, 0, 'sna_level 0 (out of summon dropdown)');
   const c = app.mkCreature(bE, false);
   eq(c.name, 'Cait Sith', 'name');
-  eq(c.maxHp, 19, 'HP 19');
-  eq(c.ac, 15, 'AC 15');
-  eq(c.cmd, 13, 'CMD 13');
+  eq(c.maxHp, 30, 'HP 30 (half of master 60)');
+  eq(c.ac, 20, 'AC 20 (+5 natural at master level 10)');
+  eq(c.cmd, 15, 'CMD 15 (BAB 5)');
+  eq(c.fort, 4, 'Fort +4 (master base 3 + Con 1)'); eq(c.ref, 8, 'Ref +8 (master base 5 + Dex 3)'); eq(c.will, 8, 'Will +8 (master base 7 + Wis 1)');
   eq(c.attacks.length, 3, 'two claws + bite');
-  ok(c.attacks.every(a => a.bonus === 4), 'all attacks +4');
-  eq(app.hdCount(c.hd), 3, 'HD 3');
+  ok(c.attacks.every(a => a.bonus === 6), 'all attacks +6 (BAB 5, Str -1, Tiny +2)');
+  eq(app.hdCount(c.hd), 10, 'HD counts as master level 10');
   const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
   ok(html.includes("addCompanion('caitsith')"), 'Cait Sith button in Allies row');
 }

@@ -2375,8 +2375,39 @@ const COMPANION_DATA = {
       Space:'5 ft.', Reach:'5 ft.',
     },
   }},
+  // Spectre spawn: the Create Spawn (Su) rules on the Spectre entry (Bestiary p. 256) applied to the base statblock.
+  // -2 on all d20 rolls and checks (attack, saves, CMB, skills, initiative), -2 hp per HD (8 HD = -16), energy drain 1 level.
+  // Unchanged: AC, CMD, save DCs, damage (none of these are d20 rolls).
+  spectrespawn: { sna_level:0, data:{
+    name:'Spectre Spawn', type:'undead', size:'Medium', cr:'6', source:'companion',
+    is_alternate:false, pfsrd_url:'https://aonprd.com/MonsterDisplay.aspx?ItemName=Spectre',
+    special_abilities:[
+      {name:'Spawn', desc:'Created by a spectre. -2 on all d20 rolls and checks, -2 hp per HD, drains only 1 level per touch. Controlled by its creator until the creator dies, then free-willed.'},
+      {name:'Incorporeal', desc:'Immune to nonmagical attacks; magic weapons and spells take a 50% miss chance, except force effects and ghost touch. Passes through solid objects.'},
+      {name:'Energy Drain (Su)', desc:'Touch bestows 1 negative level (spawn). Fort DC 16 removes a negative level after 24 hours.'},
+      {name:'Unnatural Aura (Su)', desc:'Animals within 30 ft. will not willingly approach and panic if forced. DC 25 Handle Animal, Ride, or wild empathy calms them.'},
+      {name:'Sunlight Powerlessness (Ex)', desc:'In natural sunlight (not the daylight spell) a spectre flees, cannot attack, and is staggered.'},
+      {name:'Resurrection Vulnerability (Su)', desc:'Raise dead or a similar spell destroys a spectre unless it makes a Will save.'},
+    ],
+    combat_card:{
+      AC:15, AC_breakdown:'15, touch 15, flat-footed 12 (+2 deflection, +3 Dex)',
+      HP:36, HD:'8d8+16', Fort:2, Ref:3, Will:7, Speed:'fly 80 ft. (perfect)',
+      Melee:'incorporeal touch +8 (1d8 plus energy drain)',
+      CMB:4, CMB_full:'+4', CMD:21, CMD_full:'21',
+      Special_Attacks:'energy drain (1 level, DC 16)',
+      Special_Qualities:'incorporeal, channel resistance +2, darkvision 60 ft., unnatural aura, resurrection vulnerability, sunlight powerlessness',
+    },
+    full_statblock:{
+      Str:10, Dex:16, Con:10, Int:14, Wis:16, Cha:15, BAB:6,
+      Feats:'Blind-Fight, Improved Initiative, Skill Focus (Perception), Weapon Focus (touch)',
+      Skills:'Fly +9, Intimidate +11, Knowledge (history) +8, Knowledge (religion) +11, Perception +15, Stealth +12, Survival +9',
+      Space:'5 ft.', Reach:'5 ft.',
+    },
+  }},
   // Familiar for a wizard with Improved Familiar (7th level). Source: Archives of Nethys, Familiar Folio p. 28.
-  // Base statblock only: the master-level familiar scaling (hp, natural armor, saves, Int) is NOT applied.
+  // Scaled for the wizard master (level 10, BAB 5, base saves Fort 3 / Ref 5 / Will 7, 60 max HP) per the familiar rules:
+  // hp = half master's, attack = master's BAB, save = better base + own ability mod, natural armor +5, Int 10.
+  // Base statblock was AC 15 / HP 19 / claws +4 / Fort +4 Ref +6 Will +2 / CMB +4 CMD 13 / Int 11.
   caitsith: { sna_level:0, data:{
     name:'Cait Sith', type:'magical beast', size:'Tiny', cr:'2', source:'companion',
     is_alternate:false, pfsrd_url:'https://aonprd.com/MonsterDisplay.aspx?ItemName=Cat%20Sith',
@@ -2384,17 +2415,18 @@ const COMPANION_DATA = {
       {name:'False Curse (Su)', desc:'1/day, a creature within 60 ft. that can see the cat sith gets a Will save (DC 15) or takes -4 on attack rolls, saves, ability checks and skill checks, like bestow curse. Not a real curse: a new save each day ends it. Language-dependent, mind-affecting; remove curse works.'},
       {name:'No Luck (Su)', desc:'A creature hit by the claws makes a Will save (DC 13) or cannot benefit from luck bonuses for 1d4 rounds.'},
       {name:'Spell-Like Abilities', desc:'CL 3rd, concentration +5. Constant: see invisibility. 3/day: ghost sound, hypnotism, magic aura. 1/week: rest eternal.'},
+      {name:'Familiar (master level 10)', desc:'Alertness, improved evasion, share spells, empathic link, deliver touch spells, speak with master, speak with animals of its kind. Spell resistance starts at master level 11.'},
     ],
     combat_card:{
-      AC:15, AC_breakdown:'15, touch 15, flat-footed 12 (+3 Dex, +2 size)',
-      HP:19, HD:'3d10+3', Fort:4, Ref:6, Will:2, Speed:'30 ft.',
-      Melee:'2 claws +4 (1d2-1 plus no luck), bite +4 (1d3-1)',
-      CMB:4, CMB_full:'+4', CMD:13, CMD_full:'13',
+      AC:20, AC_breakdown:'20, touch 15, flat-footed 17 (+3 Dex, +2 size, +5 natural)',
+      HP:30, HD:'10 (master level)', Fort:4, Ref:8, Will:8, Speed:'30 ft.',
+      Melee:'2 claws +6 (1d2-1 plus no luck), bite +6 (1d3-1)',
+      CMB:6, CMB_full:'+6', CMD:15, CMD_full:'15',
       Special_Attacks:'false curse (DC 15)',
       Special_Qualities:'darkvision 60 ft., low-light vision, see invisibility',
     },
     full_statblock:{
-      Str:8, Dex:16, Con:12, Int:11, Wis:13, Cha:15, BAB:3,
+      Str:8, Dex:16, Con:12, Int:10, Wis:13, Cha:15, BAB:5,
       Feats:'Ability Focus (false curse), Stealthy',
       Skills:'Bluff +4, Escape Artist +5, Perception +6, Stealth +18',
       Space:'2-1/2 ft.', Reach:'0 ft.',

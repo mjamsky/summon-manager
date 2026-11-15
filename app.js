@@ -2375,6 +2375,31 @@ const COMPANION_DATA = {
       Space:'5 ft.', Reach:'5 ft.',
     },
   }},
+  // Familiar for a wizard with Improved Familiar (7th level). Source: Archives of Nethys, Familiar Folio p. 28.
+  // Base statblock only: the master-level familiar scaling (hp, natural armor, saves, Int) is NOT applied.
+  caitsith: { sna_level:0, data:{
+    name:'Cait Sith', type:'magical beast', size:'Tiny', cr:'2', source:'companion',
+    is_alternate:false, pfsrd_url:'https://aonprd.com/MonsterDisplay.aspx?ItemName=Cat%20Sith',
+    special_abilities:[
+      {name:'False Curse (Su)', desc:'1/day, a creature within 60 ft. that can see the cat sith gets a Will save (DC 15) or takes -4 on attack rolls, saves, ability checks and skill checks, like bestow curse. Not a real curse: a new save each day ends it. Language-dependent, mind-affecting; remove curse works.'},
+      {name:'No Luck (Su)', desc:'A creature hit by the claws makes a Will save (DC 13) or cannot benefit from luck bonuses for 1d4 rounds.'},
+      {name:'Spell-Like Abilities', desc:'CL 3rd, concentration +5. Constant: see invisibility. 3/day: ghost sound, hypnotism, magic aura. 1/week: rest eternal.'},
+    ],
+    combat_card:{
+      AC:15, AC_breakdown:'15, touch 15, flat-footed 12 (+3 Dex, +2 size)',
+      HP:19, HD:'3d10+3', Fort:4, Ref:6, Will:2, Speed:'30 ft.',
+      Melee:'2 claws +4 (1d2-1 plus no luck), bite +4 (1d3-1)',
+      CMB:4, CMB_full:'+4', CMD:13, CMD_full:'13',
+      Special_Attacks:'false curse (DC 15)',
+      Special_Qualities:'darkvision 60 ft., low-light vision, see invisibility',
+    },
+    full_statblock:{
+      Str:8, Dex:16, Con:12, Int:11, Wis:13, Cha:15, BAB:3,
+      Feats:'Ability Focus (false curse), Stealthy',
+      Skills:'Bluff +4, Escape Artist +5, Perception +6, Stealth +18',
+      Space:'2-1/2 ft.', Reach:'0 ft.',
+    },
+  }},
 };
 
 // ═══ INIT ═══

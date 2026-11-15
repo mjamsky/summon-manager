@@ -776,6 +776,24 @@ suite('spectre');
   ok(html.includes("addCompanion('spectre')"), 'Spectre button in Allies row');
 }
 
+// ── Cait Sith familiar (ally) ──
+suite('cait sith');
+{
+  const bE = app.B['caitsith'];
+  ok(bE, 'Cait Sith registered in B');
+  eq(bE.sna_level, 0, 'sna_level 0 (out of summon dropdown)');
+  const c = app.mkCreature(bE, false);
+  eq(c.name, 'Cait Sith', 'name');
+  eq(c.maxHp, 19, 'HP 19');
+  eq(c.ac, 15, 'AC 15');
+  eq(c.cmd, 13, 'CMD 13');
+  eq(c.attacks.length, 3, 'two claws + bite');
+  ok(c.attacks.every(a => a.bonus === 4), 'all attacks +4');
+  eq(app.hdCount(c.hd), 3, 'HD 3');
+  const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
+  ok(html.includes("addCompanion('caitsith')"), 'Cait Sith button in Allies row');
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

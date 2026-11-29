@@ -7,8 +7,10 @@ PF1e Summon Nature's Ally combat tool.
 | File | Role |
 |------|------|
 | `README.md` | What this is, how to run it, rules implemented |
-| `TODO.md` | Repo board: designed code work only (build chunks, done = ticked). Bugs, ideas, refactors, deployment and anything waiting on Jameson are notes in the vault `Projects/Summon Manager/Backlog/` |
+| `TODO.md` | Repo board: open designed code work only (build chunks); a chunk's line is deleted when it ships. Bugs, ideas, refactors, deployment and anything waiting on Jameson are notes in the vault `Projects/Summon Manager/Backlog/` |
 | `CLAUDE.md` | Coding conventions, correctness constraints, gotchas (this file) |
+| `test.js` | Zero-dependency test suite, run `node test.js` |
+| `scripts/closeout-step.py` | Closeout step: counts open boxes on `TODO.md` for the rollup row; fails on any ticked box |
 | `index.html` | HTML shell (~130 lines) — structure only, links to CSS/JS |
 | `style.css` | All CSS — tokens, fonts (base64), component styles, animations, breakpoints |
 | `app.js` | All JS — state, dice, buffs, rendering, interactions, persistence |
@@ -19,7 +21,7 @@ PF1e Summon Nature's Ally combat tool.
 ### Workflow
 
 - **Before starting work**: check `TODO.md` for the open build chunks, and `python3 ~/.claude/scripts/open-items.py "Summon Manager"` for bugs and other open items.
-- **After completing a feature**: tick the checkbox in `TODO.md`. If the item wasn't listed, add it as checked.
+- **After completing a feature**: if it was a designed chunk on `TODO.md`, delete that line in the same commit; the commit is the record, and git history (`git log -p -- TODO.md`) holds everything finished. Never tick a box: `scripts/closeout-step.py` fails on any ticked box left on the board. Work that was never a designed chunk (a new ally, a small tweak, a bug fix) gets no board line; its commit message is the record, and a vault `Backlog/` note only if it is worth tracking.
 - **New ideas and bugs during work**: file a note in the vault `Projects/Summon Manager/Backlog/` (`type: idea` or `type: bug`, template `Templates/Backlog Item.md`). Add to `TODO.md` only a chunk that `ABILITY-PLAN.md` or `RAW-CORRECTNESS-SPEC.md` already designs.
 - **Design preferences** (layout philosophy, typography, interaction patterns) are in auto-memory, not in repo files.
 
@@ -108,6 +110,19 @@ CSS Grid (`repeat(auto-fill, 280px)`) with `justify-content: space-evenly` — c
 1. Add HTML inside the appropriate `<!-- ═══ Section ═══ -->` block
 2. Add CSS rules in the corresponding area (keep CSS order matching HTML order)
 3. If it needs state, add a field to `S` and handle in `saveState()`/`loadState()`
+
+### Adding an Ally (companion, familiar, controlled undead)
+
+For a creature the player brings in directly, not summoned. Entries are hand-authored in `COMPANION_DATA` (`app.js`), shaped like a bestiary entry so `mkCreature()` handles them unchanged.
+
+1. Add `key: { sna_level:0, data:{ name, type, size, cr, source:'companion', is_alternate:false, pfsrd_url, special_abilities[], combat_card{}, full_statblock{} } }` to `COMPANION_DATA`; copy the closest existing entry (`caitsith`) as the template. `sna_level:0` keeps it out of the summon dropdown. Existing entries: `zerda`, `spectre`, `spectrespawn`, `caitsith`.
+2. Add `<button onclick="addCompanion('key')">Label</button>` after the others in the Allies row in `index.html`. `addCompanion()` makes a non-expiring group with no duration countdown and never applies Augment Summoning.
+3. Source the statblock from Archives of Nethys (or vault `Assets/SRD/`), never from memory. Cite the book and page in a comment above the entry (`zerda` is the one exception, built from the player's own sheet).
+4. Special abilities are legend text only (`special_abilities` entries). Automate only what an existing layer already handles.
+5. Write numbers as the table-ready final values, since `combat_card` is read as is. Where a rule modifies a base statblock, apply it in the entry and say so in the comment:
+   - **Familiar:** HP is half the master's, attacks use the master's BAB, each save is the better of the two base saves plus the familiar's own ability modifier, natural armor is +1 per two master levels, Int comes from the master-level table, and HD counts as the master's level. The master's saves given in conversation may be totals, so confirm they are base saves.
+   - **Create Spawn:** -2 on every d20 roll and check (attack, saves, CMB, skills), -2 HP per HD, energy drain reduced to 1 level. AC, CMD and DCs are unchanged.
+6. Add a suite to `test.js` (registered in `B`, `sna_level` 0, key numbers, button present in `index.html`).
 
 ### Adding a Creature Ability
 

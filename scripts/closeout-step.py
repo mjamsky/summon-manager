@@ -5,6 +5,9 @@ Named by `.claude/closeout.yaml`; the shared closeout writes the values to the v
 The count rule is defined in the Orchestrator vault, `Areas/Claude/Step 3C contract.md`,
 "Manifests" (Summon Manager). Read only.
 
+The board holds open designed work only (Claude Infrastructure Decision Log, 2026-11-29): a ticked box
+left on it exits 1, so growth fails loudly.
+
 Exit 1, with the reason on stderr and no block, when the board cannot be trusted: the closeout
 then writes no values and the row's checked date goes stale, which is the drift signal.
 
@@ -18,8 +21,9 @@ import re
 import sys
 from pathlib import Path
 
-LIST_PATH = "~/Documents/Claude Projects/Serpents Skull/summon-manager/TODO.md"
+LIST_PATH = "~/Development/summon-manager/TODO.md"
 OPEN_BOX = "- [ ] "
+TICKED_BOX = re.compile(r"\s*(?:[-*+]|[0-9]+[.)])[ \t]+\[[xX]\](?=\s|$)")
 REVIEW = re.compile(r"(?i)(?:^|\s)review\s*:\s*(\S*)")
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
@@ -38,8 +42,9 @@ def count(text):
     """Return (open, earliest review date or None); ValueError when untrustworthy."""
     opened = 0
     reviews = []
+    ticked = []
     fence = None
-    for line in text.split("\n"):
+    for number, line in enumerate(text.split("\n"), 1):
         m = FENCE.fullmatch(line)
         if fence:
             if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
@@ -48,12 +53,18 @@ def count(text):
         if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
             fence = m.group(1)
             continue
+        if TICKED_BOX.match(line):
+            ticked.append(number)
+            continue
         if not line.startswith(OPEN_BOX):
             continue
         opened += 1
         reviews.extend(real_date(raw, line) for raw in REVIEW.findall(line))
     if fence:
         raise ValueError("a code fence is never closed; the count below it cannot be trusted")
+    if ticked:
+        raise ValueError("ticked box on the board at line(s) %s: delete a shipped chunk's line (git history is the record), do not tick it"
+                         % ", ".join(str(n) for n in ticked))
     return opened, min(reviews) if reviews else None
 
 

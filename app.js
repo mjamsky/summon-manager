@@ -2316,7 +2316,7 @@ if (typeof globalThis.__TEST__ === 'undefined') document.addEventListener('keydo
 // ═══ COMPANIONS (hand-authored statblocks, not from SRD bestiary) ═══
 // Shaped like a bestiary entry so mkCreature() handles them unchanged.
 // sna_level:0 keeps them out of the summon dropdown (tiers are >=1).
-// Source of truth: ~/Downloads/Zerda_Companion_Sheet.pdf (corrected numbers).
+// Source of truth: the player's companion sheet (corrected numbers); the vault Current Build.md mirrors it.
 const COMPANION_DATA = {
   zerda: { sna_level:0, data:{
     name:'Zerda', type:'animal', size:'Small', cr:'—', source:'companion',

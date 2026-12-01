@@ -46,12 +46,12 @@ No build step, no npm, no bundler. Reload browser to test. Verify: summon a crea
 
 Split into 4 files. No build step — serve directory via `python3 -m http.server 8787`.
 
-| File | Lines (approx) | Contents |
-|------|-------|----------|
-| `index.html` | ~130 | HTML shell: title bar, numpad popup, trays, dock. Links `style.css`, `bestiary.js`, `app.js` |
-| `style.css` | ~570 | `:root` tokens, `@font-face` (base64 woff2), component styles, shimmer animations, breakpoints (1024/820/480) |
-| `app.js` | ~1650 | State, dice, buffs, spell defs, melee parser, tier logic, pre-roll, render, spell cards, numpad, actions, buff popup, persistence, init |
-| `bestiary.js` | ~5 (minified data) | `BESTIARY_DATA` + `RATINGS_DATA` — auto-generated from `statblocks/*.json` via `build_bestiary.py` |
+| File | Contents |
+|------|----------|
+| `index.html` | HTML shell: title bar, numpad popup, trays, dock. Links `style.css`, `bestiary.js`, `app.js` |
+| `style.css` | `:root` tokens, `@font-face` (base64 woff2), component styles, shimmer animations, breakpoints (1024/820/480) |
+| `app.js` | State, dice, buffs, spell defs, melee parser, tier logic, pre-roll, render, spell cards, numpad, actions, buff popup, persistence, init |
+| `bestiary.js` | `BESTIARY_DATA` + `RATINGS_DATA` — auto-generated from `statblocks/*.json` via `build_bestiary.py` |
 
 Section markers: `<!-- ═══ Section ═══ -->` in HTML, `// ═══ SECTION ═══` in JS.
 

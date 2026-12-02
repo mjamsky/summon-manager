@@ -31,7 +31,7 @@ python3 -m http.server 8787
 python3 build_bestiary.py
 ```
 
-Source: Obsidian vault SRD at `~/Documents/Obsidian/Serpent's Skull/Assets/SRD/fantasy-bestiary/`
+Source: Obsidian vault SRD at `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/fantasy-bestiary/`
 
 ## Files
 

@@ -1,8 +1,8 @@
 # PF1e Rules-Confirmation Spec — SNA Combat Manager
 
-Purpose: pin down exact numbers/sources for combat mechanics the tool implements. Every rule below is sourced from either the local vault SRD (`/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/`) or, where the vault didn't carry it, Archives of Nethys (cited by URL). No rule below is from memory alone.
+Purpose: pin down exact numbers/sources for combat mechanics the tool implements. Every rule below is sourced from either the local vault SRD (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/`) or, where the vault didn't carry it, Archives of Nethys (cited by URL). No rule below is from memory alone.
 
-**Vault coverage note:** the local SRD vault (`Assets/SRD/`) contains only `spells/`, `fantasy-bestiary/` (creature statblocks), and `afflictions-and-hazards/`. It does **not** contain the Core Rulebook's Combat chapter or class-feature text (no barbarian, no flanking, no natural-attack multiplier rules, no universal monster rules). Confirmed by directory listing and by `grep -rl` for "natural attack" / "flanking" across the vault turning up only bestiary/spell cross-references, never a rules definition. So Topics 1 and 2 (and the Rage class-feature cross-reference in Topic 4) are AoN-sourced; Topics 3 and 4's actual spells are vault-sourced.
+**Vault coverage note:** the local SRD vault (`z - Assets/SRD/`) contains only `spells/`, `fantasy-bestiary/` (creature statblocks), and `afflictions-and-hazards/`. It does **not** contain the Core Rulebook's Combat chapter or class-feature text (no barbarian, no flanking, no natural-attack multiplier rules, no universal monster rules). Confirmed by directory listing and by `grep -rl` for "natural attack" / "flanking" across the vault turning up only bestiary/spell cross-references, never a rules definition. So Topics 1 and 2 (and the Rage class-feature cross-reference in Topic 4) are AoN-sourced; Topics 3 and 4's actual spells are vault-sourced.
 
 ---
 
@@ -93,7 +93,7 @@ Flanking defender    Melee: +2    Ranged: —
 
 ## 3. Haste (spell)
 
-**Source:** vault SRD, `/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/spells/h/haste.md` (cites "PRPG Core Rulebook pg. 293").
+**Source:** vault SRD, `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/spells/h/haste.md` (cites "PRPG Core Rulebook pg. 293").
 
 > "When making a full attack action, a hasted creature may make **one extra attack** with one natural or manufactured weapon. The attack is made using the creature's full base attack bonus, plus any modifiers appropriate to the situation. (This effect is not cumulative with similar effects... nor does it actually grant an extra action...)
 >
@@ -123,7 +123,7 @@ Summary of grants:
 
 ### Bless
 
-**Source:** vault SRD, `/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/spells/b/bless.md` (PRPG Core Rulebook pg. 249).
+**Source:** vault SRD, `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/spells/b/bless.md` (PRPG Core Rulebook pg. 249).
 
 > "*Bless* fills your allies with courage. Each ally gains a **+1 morale bonus on attack rolls and on saving throws against fear effects.**"
 
@@ -133,7 +133,7 @@ Summary of grants:
 
 ### Prayer
 
-**Source:** vault SRD, `/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/spells/p/prayer.md` (PRPG Core Rulebook pg. 324).
+**Source:** vault SRD, `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/spells/p/prayer.md` (PRPG Core Rulebook pg. 324).
 
 > "You bring special favor upon yourself and your allies while bringing disfavor to your enemies. **You and each of your allies gain a +1 luck bonus on attack rolls, weapon damage rolls, saves, and skill checks**, while each of your foes takes a **-1 penalty** on such rolls."
 
@@ -142,7 +142,7 @@ Summary of grants:
 
 ### Heroism
 
-**Source:** vault SRD, `/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/spells/h/heroism.md` (PRPG Core Rulebook pg. 295).
+**Source:** vault SRD, `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/spells/h/heroism.md` (PRPG Core Rulebook pg. 295).
 
 > "This spell imbues a single creature with great bravery and morale in battle. **The target gains a +2 morale bonus on attack rolls, saves, and skill checks.**"
 
@@ -153,7 +153,7 @@ Summary of grants:
 
 Two distinct entities carry "Rage" — flagging this explicitly since it's a possible source of confusion:
 
-**(a) The *Rage* spell** — vault SRD, `/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/spells/r/rage.md` (PRPG Core Rulebook pg. 329):
+**(a) The *Rage* spell** — vault SRD, `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/spells/r/rage.md` (PRPG Core Rulebook pg. 329):
 
 > "Each affected creature gains a **+2 morale bonus to Strength and Constitution, a +1 morale bonus on Will saves, and a -2 penalty to AC.** The effect is otherwise identical with a barbarian's rage except that the subjects aren't fatigued at the end of the rage."
 

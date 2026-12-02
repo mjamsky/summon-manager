@@ -13,7 +13,7 @@ import json
 import math
 from pathlib import Path
 
-SRD_DIR = Path("/Users/jameson/Documents/Obsidian/Serpent's Skull/Assets/SRD/fantasy-bestiary")
+SRD_DIR = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull/z - Assets/SRD/fantasy-bestiary"
 OUT_DIR = Path(__file__).parent / "statblocks"
 
 # SNA creature list by level (from d20pfsrd master list)

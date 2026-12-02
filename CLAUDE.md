@@ -28,9 +28,9 @@ PF1e Summon Nature's Ally combat tool.
 ## Path Constants
 
 ```
-APP_ROOT     = /Users/jameson/Documents/Claude Projects/Serpents Skull/summon-manager
-VAULT_ROOT   = /Users/jameson/Documents/Obsidian/Serpent's Skull
-SRD_BESTIARY = $VAULT_ROOT/Assets/SRD/fantasy-bestiary
+APP_ROOT     = ~/Development/summon-manager
+VAULT_ROOT   = ~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Serpent's Skull
+SRD_BESTIARY = $VAULT_ROOT/z - Assets/SRD/fantasy-bestiary
 ```
 
 ## Development
@@ -117,7 +117,7 @@ For a creature the player brings in directly, not summoned. Entries are hand-aut
 
 1. Add `key: { sna_level:0, data:{ name, type, size, cr, source:'companion', is_alternate:false, pfsrd_url, special_abilities[], combat_card{}, full_statblock{} } }` to `COMPANION_DATA`; copy the closest existing entry (`caitsith`) as the template. `sna_level:0` keeps it out of the summon dropdown. Existing entries: `zerda`, `spectre`, `spectrespawn`, `caitsith`.
 2. Add `<button onclick="addCompanion('key')">Label</button>` after the others in the Allies row in `index.html`. `addCompanion()` makes a non-expiring group with no duration countdown and never applies Augment Summoning.
-3. Source the statblock from Archives of Nethys (or vault `Assets/SRD/`), never from memory. Cite the book and page in a comment above the entry (`zerda` is the one exception, built from the player's own sheet).
+3. Source the statblock from Archives of Nethys (or vault `z - Assets/SRD/`), never from memory. Cite the book and page in a comment above the entry (`zerda` is the one exception, built from the player's own sheet).
 4. Special abilities are legend text only (`special_abilities` entries). Automate only what an existing layer already handles.
 5. Write numbers as the table-ready final values, since `combat_card` is read as is. Where a rule modifies a base statblock, apply it in the entry and say so in the comment:
    - **Familiar:** HP is half the master's, attacks use the master's BAB, each save is the better of the two base saves plus the familiar's own ability modifier, natural armor is +1 per two master levels, Int comes from the master-level table, and HD counts as the master's level. The master's saves given in conversation may be totals, so confirm they are base saves.
@@ -142,7 +142,7 @@ Run `node test.js` — zero dependencies, 70+ tests. Uses `_setDice()` for deter
 
 ## PF1e Correctness Constraints
 
-Wrong implementation = wrong combat results. Verify against `Assets/SRD/` when uncertain.
+Wrong implementation = wrong combat results. Verify against `z - Assets/SRD/` when uncertain.
 
 | Rule | Correct Implementation |
 |------|----------------------|

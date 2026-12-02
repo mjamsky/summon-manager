@@ -12,18 +12,25 @@ PF1e Summon Nature's Ally combat tool.
 | `test.js` | Zero-dependency test suite, run `node test.js` |
 | `scripts/closeout-step.py` | Closeout step: counts open boxes on `TODO.md` for the rollup row; fails on any ticked box |
 | `index.html` | HTML shell (~130 lines) — structure only, links to CSS/JS |
-| `style.css` | All CSS — tokens, fonts (base64), component styles, animations, breakpoints |
+| `style.css` | All CSS — tokens, fonts (base64), component styles, animations, breakpoints (1024/820/480) |
 | `app.js` | All JS — state, dice, buffs, rendering, interactions, persistence |
 | `bestiary.js` | Embedded bestiary data + creature ratings (auto-generated from `statblocks/`) |
 | `ABILITY-PLAN.md` | UI layer taxonomy, ability-to-layer mapping, tier roadmap |
 | `ABILITY-AUDIT.md` | Full bestiary special abilities audit (read-only reference) |
+| `RAW-CORRECTNESS-SPEC.md` | Designed rules-correctness work; source for `TODO.md` chunks |
+| `build_bestiary.py`, `statblocks/`, `creature-ratings.json` | SRD to `statblocks/*.json` to `bestiary.js`; ratings input |
+| `PF-App-Design-Language.md` | Design language decisions (layout, typography, interaction) |
+| `SNA-Rules-Reference.md`, `SNA-Quick-Lookup.md`, `Battlefield-Entities-Reference.md` | Rules references (read-only) |
+| `gelik.html` | Gelik Aberwhinge's interactive bard sheet (guest-NPC handout; standalone page, saves to browser storage) |
+
+Section markers: `<!-- ═══ Section ═══ -->` in HTML, `// ═══ SECTION ═══` in JS. `index.html` links `style.css`, `bestiary.js`, `app.js` in that order.
 
 ### Workflow
 
 - **Before starting work**: check `TODO.md` for the open build chunks, and `python3 ~/.claude/scripts/open-items.py "Summon Manager"` for bugs and other open items.
 - **After completing a feature**: if it was a designed chunk on `TODO.md`, delete that line in the same commit; the commit is the record, and git history (`git log -p -- TODO.md`) holds everything finished. Never tick a box: `scripts/closeout-step.py` fails on any ticked box left on the board. Work that was never a designed chunk (a new ally, a small tweak, a bug fix) gets no board line; its commit message is the record, and a vault `Backlog/` note only if it is worth tracking.
 - **New ideas and bugs during work**: file a note in the vault `Projects/Summon Manager/Backlog/` (`type: idea` or `type: bug`, template `Templates/Backlog Item.md`). Add to `TODO.md` only a chunk that `ABILITY-PLAN.md` or `RAW-CORRECTNESS-SPEC.md` already designs.
-- **Design preferences** (layout philosophy, typography, interaction patterns) are in auto-memory, not in repo files.
+- **Design preferences** (layout philosophy, typography, interaction patterns): `PF-App-Design-Language.md`.
 
 ## Path Constants
 
@@ -42,19 +49,6 @@ python3 build_bestiary.py            # rebuild statblocks/ from SRD vault files
 
 No build step, no npm, no bundler. Reload browser to test. Verify: summon a creature, toggle buffs, set AC, advance rounds. Pre-rolls must not change when toggling buffs (only computed bonuses change).
 
-## File Structure
-
-Split into 4 files. No build step — serve directory via `python3 -m http.server 8787`.
-
-| File | Contents |
-|------|----------|
-| `index.html` | HTML shell: title bar, numpad popup, trays, dock. Links `style.css`, `bestiary.js`, `app.js` |
-| `style.css` | `:root` tokens, `@font-face` (base64 woff2), component styles, shimmer animations, breakpoints (1024/820/480) |
-| `app.js` | State, dice, buffs, spell defs, melee parser, tier logic, pre-roll, render, spell cards, numpad, actions, buff popup, persistence, init |
-| `bestiary.js` | `BESTIARY_DATA` + `RATINGS_DATA` — auto-generated from `statblocks/*.json` via `build_bestiary.py` |
-
-Section markers: `<!-- ═══ Section ═══ -->` in HTML, `// ═══ SECTION ═══` in JS.
-
 ## Coding Conventions
 
 ### CSS-First Principle
@@ -66,7 +60,7 @@ JS is the "backend" — it manages state and data. CSS handles all presentation.
 - **Do**: pass dynamic values to CSS via custom properties (`style="--hp:${pct}%"` + CSS `width: var(--hp)`), not inline style rules
 - **Don't**: use inline `style=` to set CSS properties directly (e.g., `style="width:42%"`, `style="color:red"`)
 - **Why**: CSS custom properties keep presentation in CSS where it belongs. JS passes data, CSS decides how to render it. If the backend changes (React, Rust/WASM, server-rendered), the CSS works unchanged — only the data source swaps out.
-- **Migrate**: dropdown `--name-col` custom property still set via `el.style.setProperty` (line ~764). Could move to CSS `ch` units.
+- **Migrate**: dropdown `--name-col` custom property is still set via `el.style.setProperty` in `app.js` (grep `--name-col`). Could move to CSS `ch` units.
 
 ### State & Render Cycle
 
@@ -138,7 +132,7 @@ Consult `ABILITY-PLAN.md` for which UI layer the ability belongs to (badge, togg
 
 ### Testing
 
-Run `node test.js` — zero dependencies, 70+ tests. Uses `_setDice()` for deterministic rolls. Add tests for new abilities before committing.
+Run `node test.js` — zero dependencies; must end `ALL N TESTS PASSED`. Uses `_setDice()` for deterministic rolls. Add tests for new abilities before committing.
 
 ## PF1e Correctness Constraints
 
@@ -161,8 +155,7 @@ Wrong implementation = wrong combat results. Verify against `z - Assets/SRD/` wh
 
 ## Gotchas
 
-- **Smart quote in vault path**: `Serpent's Skull` — use glob patterns (`Serpent*`) in Python, not hardcoded apostrophe strings
-- **Naz cannot cast spells** — Fighter class, no exceptions
+- **Vault path has an apostrophe and spaces** (`Serpent's Skull`, plain ASCII `'`, under `Mobile Documents`): quote every shell path; in Python prefer `Path.home()` joins or globs (`Serpent*`).
 - **Lion figurines**: 1hr/day duration, not permanent. `rl:600` in code.
 - **Zerda's two bites (+11/+6) are RAW** — the animal-companion *Multiattack class feature* grants a 2nd attack with the primary natural weapon at −5 when the companion has fewer than 3 natural attacks. This is NOT BAB iteration (natural weapons never iterate) and NOT the Multiattack monster feat (which needs 3+ natural attacks and grants no extra attack). Do not "correct" `COMPANION_DATA.zerda` to a single bite.
 - **Branch is `main`**, remote: `origin` → `github.com/mjamsky/summon-manager`. GitHub Pages live at `https://mjamsky.github.io/summon-manager/`.

@@ -913,6 +913,22 @@ suite('Augmented trample DC');
   eq(app.mkCreature(app.B['aurochs'], false).trampleDC, 17, 'unaugmented unchanged');
 }
 
+// ── Haste keeps a lone attacker's 1½× Power Attack ──
+suite('Power Attack with haste');
+{
+  const origBuffs = { ...app.S.buffs };
+  for (const n of ['bison', 'brachiosaurus']) {
+    const c = app.mkCreature(app.B[n], false);
+    app.preRoll(c);
+    c.powerAttacking = true;
+    app.S.buffs = { haste: true };
+    const rows = app.computeRoll(c).rows;
+    eq(rows.length, 2, n + ' has attack plus haste');
+    for (const r of rows) eq(r.paDmg, c.paX * 3, n + ' ' + r.name + ' PA ×3');
+  }
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

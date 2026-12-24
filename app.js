@@ -596,7 +596,7 @@ function computeRoll(c) {
     // Count non-auto attacks to determine single vs multi (2x vs 3x)
     const maintainMode2 = c.grappling && S.round > (c.grappleRound || 0);
     const visibleCount = c.rawRoll.rows.filter(raw => {
-      if (raw.isHaste && !b.extra) return false;
+      if (raw.isHaste) return false; // an extra swing, not a second natural weapon
       if (maintainMode2 && !raw.isRake) return false;
       if (raw.isRake && !c.pouncing && !maintainMode2) return false;
       return true;

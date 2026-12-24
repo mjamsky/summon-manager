@@ -929,6 +929,26 @@ suite('Power Attack with haste');
   app.S.buffs = origBuffs;
 }
 
+// ── Greater Magic Fang stays on a charging gore ──
+suite('Magic Fang on powerful charge');
+{
+  const origBuffs = { ...app.S.buffs };
+  app.S.buffs = {};
+  setDice([20]);
+  const c = app.mkCreature(app.B['rhinoceros'], false);
+  app.preRoll(c);
+  c.charging = true;
+  const gore = () => app.computeRoll(c).rows.find(r => r.name.startsWith('gore'));
+  const off = gore();
+  app.S.buffs = { gmf: true };
+  const on = gore();
+  ok(on.isCharge && on.critOk && on.gmfHit, 'charging gore threatens with GMF');
+  eq(on.dmgNoCrit - off.dmgNoCrit, 1, 'GMF +1 damage');
+  eq(on.dmg - off.dmg, 2, 'GMF multiplied on the crit');
+  eq(on.dmgMod - off.dmgMod, 1, 'GMF shown in the modifier');
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

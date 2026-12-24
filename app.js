@@ -794,15 +794,16 @@ function computeRoll(c) {
     const chCritExtra = grow ? (c.rawRoll.chargeCritExtraG || c.rawRoll.chargeCritExtra) : c.rawRoll.chargeCritExtra;
     for (const row of rows) {
       if (row.name.toLowerCase().includes('gore')) {
-        row.dmgNoCrit = Math.max(1, ch.t + b.d + paDmg);
+        const fang = row.gmfHit ? gmfExtra : 0;
+        row.dmgNoCrit = Math.max(1, ch.t + b.d + paDmg + fang);
         row.dmg = row.dmgNoCrit;
         row.dmgDice = chDice;
         row.dmgRolls = ch.r;
-        row.dmgMod = (ch.m || 0) + b.d + paDmg;
+        row.dmgMod = (ch.m || 0) + b.d + paDmg + fang;
         row.isCharge = true;
         if (row.critOk) {
           // Power Attack is a flat damage bonus, so it multiplies like on the standard crit path.
-          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d + paDmg * ((row.cm || 2) - 1);
+          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d + (paDmg + fang) * ((row.cm || 2) - 1);
         }
         break;
       }

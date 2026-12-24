@@ -828,6 +828,16 @@ function reroll() {
 //  CREATURE CREATION
 // ═══════════════════════════════════════════════════════════════
 
+// Augment Summoning (+4 Str) on special-attack damage, which the augmented card doesn't restate.
+// The printed modifier shows whether the ability uses 1½× or 1× Str.
+function augDice(dice, str) {
+  const m = String(dice).match(/^(\d+d\d+)([+-]\d+)$/);
+  if (!m) return dice;
+  const base = mod(str);
+  const n = +m[2] + strInc(base, 2, +m[2] === strContrib(base, 1.5) ? 1.5 : 1);
+  return m[1] + (n >= 0 ? '+' : '') + n;
+}
+
 // Extract damage dice string from Special_Attacks text with fallbacks
 function parseAbilityDmg(specials, keyword, opts = {}) {
   const kw = keyword.replace(/\s+/g, '\\s*');
@@ -876,8 +886,8 @@ function mkCreature(bEntry, aug) {
       const bonusM = rakeStr.match(/([+-]\d+)/);
       const dmgM = rakeStr.match(/(\d+d\d+(?:[+-]\d+)?)/);
       const count = countM ? parseInt(countM[1]) : 2;
-      const bonus = bonusM ? parseInt(bonusM[1]) : 0;
-      const dmgStr = dmgM ? dmgM[1] : '1d4';
+      const bonus = (bonusM ? parseInt(bonusM[1]) : 0) + (aug ? 2 : 0);
+      const dmgStr = dmgM ? (aug ? augDice(dmgM[1], full.Str||10) : dmgM[1]) : '1d4';
       for (let i = 0; i < count; i++) {
         rakeAtks.push({name:`Rake ${i+1}`, bonus, dmg:dmgStr, cr:20, cm:2, sp:['rake']});
       }
@@ -1085,18 +1095,20 @@ function mkCreature(bEntry, aug) {
   const triggers = [];
   if (hasRage) triggers.push({ on:'damage', apply:'rage' });
 
+  const augmented = d => aug ? augDice(d, full.Str||10) : d;
+
   const c = {
     id:`C${nCid++}`, name:data.name, hp:card.HP||10, maxHp:card.HP||10,
     ac:card.AC||10, attacks:parseMelee(card.Melee||base.Melee||''), aug,
     cmb:card.CMB||base.CMB||0, cmd:card.CMD||base.CMD||10,
     fort:card.Fort||base.Fort||0, ref:card.Ref||base.Ref||0, will:card.Will||base.Will||0,
     speed:card.Speed||base.Speed||'30 ft.',
-    specials, hasPounce, hasRake, rakeAtks, constrictDmg,
-    hasRend, rendDmg, hasDeathRoll, deathRollDmg, hasGnaw, gnawDmg,
+    specials, hasPounce, hasRake, rakeAtks, constrictDmg: augmented(constrictDmg),
+    hasRend, rendDmg: augmented(rendDmg), hasDeathRoll, deathRollDmg: augmented(deathRollDmg), hasGnaw, gnawDmg: augmented(gnawDmg),
     hasPowerfulCharge, powerfulChargeDmg, charging:false,
     hasEarthMastery, hasWaterMastery, earthMastery:false, waterMastery:false,
     hasRockThrowing, rockAtk, hasWeb, webAtk,
-    hasTrample, trampleDmg, trampleDC, trampling:false,
+    hasTrample, trampleDmg: augmented(trampleDmg), trampleDC, trampling:false,
     hasVitalStrike, vitalStrikeLevel, vitalStriking:false,
     hasWhirlwind, whirlwindDC, whirlwindDmg, whirlwinding:false,
     hasVortex, vortexDC, vortexDmg, vortexing:false,

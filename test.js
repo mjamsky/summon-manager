@@ -862,6 +862,23 @@ suite('Power Attack crit on powerful charge');
   app.S.buffs = origBuffs;
 }
 
+// ── Augment Summoning reaches special-attack damage ──
+suite('Augment Summoning special attacks');
+{
+  const mk = n => app.mkCreature(app.B[n], true);
+  const tr = { 'aurochs':'2d6+12', 'bison':'2d6+15', 'giant stag beetle':'1d6+9', 'woolly rhinoceros':'2d6+16',
+    'triceratops':'1d8+15', 'brachiosaurus':'2d6+22', 'mastodon':'2d8+21' };
+  for (const [n, d] of Object.entries(tr)) eq(mk(n).trampleDmg, d, n + ' augmented trample');
+  eq(mk('constrictor snake').constrictDmg, '1d4+7', 'constrict at 1½×');
+  eq(mk('giant crab').constrictDmg, '1d4+4', 'constrict at 1×');
+  eq(mk('dire ape').rendDmg, '1d4+9', 'rend');
+  eq(mk('crocodile').deathRollDmg, '1d8+9', 'death roll');
+  eq(mk('giant moray eel').gnawDmg, '2d6+12', 'gnaw');
+  eq(mk('lion').rakeAtks[0].dmg, '1d4+7', 'rake damage');
+  eq(mk('lion').rakeAtks[0].bonus, 9, 'rake attack');
+  eq(app.mkCreature(app.B['dire ape'], false).rendDmg, '1d4+6', 'unaugmented unchanged');
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

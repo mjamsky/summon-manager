@@ -800,7 +800,8 @@ function computeRoll(c) {
         row.dmgMod = (ch.m || 0) + b.d + paDmg;
         row.isCharge = true;
         if (row.critOk) {
-          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d;
+          // Power Attack is a flat damage bonus, so it multiplies like on the standard crit path.
+          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d + paDmg * ((row.cm || 2) - 1);
         }
         break;
       }

@@ -842,6 +842,26 @@ suite('Trample Str multiplier');
   app.S.buffs = origBuffs;
 }
 
+// ── Power Attack multiplies on a powerful-charge gore crit ──
+suite('Power Attack crit on powerful charge');
+{
+  const origBuffs = { ...app.S.buffs };
+  app.S.buffs = {};
+  setDice([20]); // every d20 threatens
+  const c = app.mkCreature(app.B['triceratops'], false);
+  app.preRoll(c);
+  c.charging = true;
+  const gore = () => app.computeRoll(c).rows.find(r => r.name.startsWith('gore'));
+  const off = gore();
+  c.powerAttacking = true;
+  const on = gore();
+  ok(on.isCharge && on.critOk, 'charging gore threatens');
+  ok(on.paDmg > 0, 'Power Attack adds damage');
+  eq(on.dmgNoCrit - off.dmgNoCrit, on.paDmg, 'PA once without a crit');
+  eq(on.dmg - off.dmg, on.paDmg * on.cm, 'PA multiplied on the crit');
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

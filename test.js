@@ -879,6 +879,23 @@ suite('Augment Summoning special attacks');
   eq(app.mkCreature(app.B['dire ape'], false).rendDmg, '1d4+6', 'unaugmented unchanged');
 }
 
+// ── Rend adds Str buffs at 1½× ──
+suite('Rend Str multiplier');
+{
+  const origBuffs = { ...app.S.buffs };
+  for (const n of ['dire ape', 'girallon']) {
+    setDice([3]);
+    app.S.buffs = {};
+    const c = app.mkCreature(app.B[n], false);
+    app.preRoll(c);
+    const rend = () => app.computeRoll(c).autoRows.find(r => r.isRend).dmg;
+    const plain = rend();
+    c.growth = true; c.rawRoll.rendRawG = c.rawRoll.rendRaw;
+    eq(rend() - plain, 6, n + ' Animal Growth: +6');
+  }
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

@@ -607,6 +607,9 @@ function computeRoll(c) {
   // Animal Growth: pick the size-stepped auto-damage roll + dice string when active.
   const gAuto = (rawN, rawG, dice) => grow ? { raw: (rawG || rawN), dice: growDice(dice) } : { raw: rawN, dice };
 
+  // Trample and rend add 1½× Str (already in the printed dice), so a Str buff's mod counts at 1½×, not the 1× in b.d.
+  const heavyStrAdj = strInc(baseStrMod, strModDelta, 1.5) - strModDelta;
+
   // Auto-damage rows: constrict (always shown if creature has it)
   if (c.rawRoll.constrictRaw) {
     const g = gAuto(c.rawRoll.constrictRaw, c.rawRoll.constrictRawG, c.constrictDmg);
@@ -656,9 +659,7 @@ function computeRoll(c) {
   // Trample autoRow (when trampling toggle is active)
   if (c.trampling && c.hasTrample && c.rawRoll.trampleRaw) {
     const g = gAuto(c.rawRoll.trampleRaw, c.rawRoll.trampleRawG, c.trampleDmg);
-    // Trample adds 1½× Str (already in the printed dice), so a Str buff's mod counts at 1½×, not the 1× in b.d.
-    const trampleAdj = strInc(baseStrMod, strModDelta, 1.5) - strModDelta;
-    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + trampleAdj, 'Trample', { isTrample: true, dc: c.trampleDC }));
+    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + heavyStrAdj, 'Trample', { isTrample: true, dc: c.trampleDC }));
   }
 
   for (const raw of c.rawRoll.rows) {
@@ -733,7 +734,7 @@ function computeRoll(c) {
   // Rend auto-row at BOTTOM (after rows built so we can reference claw hit count)
   if (c.rawRoll.rendRaw) {
     const g = gAuto(c.rawRoll.rendRaw, c.rawRoll.rendRawG, c.rendDmg);
-    autoRows.push(buildAutoRow(g.raw, g.dice, b.d, 'Rend', { isRend: true }));
+    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + heavyStrAdj, 'Rend', { isRend: true }));
   }
 
   // Web: ranged touch attack row (no damage — entangle on hit)

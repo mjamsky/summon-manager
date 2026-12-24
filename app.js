@@ -979,14 +979,8 @@ function mkCreature(bEntry, aug) {
       const tm = specials.match(/trample\s*\((\d+d\d+(?:[+-]\d+)?)[,;]\s*DC\s*(\d+)/i);
       if (tm) { trampleDmg = tm[1]; trampleDC = +tm[2]; }
     }
-    // Adjust DC for augment summoning: +2 Con → +1 to DC (Con-based save DC)
-    if (aug && !data.trampleDC && trampleDC) {
-      // aug already accounted for in pre-parsed data.trampleDC; only adjust if parsing from text
-    }
-    if (aug && data.trampleDC) {
-      // Pre-parsed DC from non-aug stats — augment adds +2 Con, so fort/ref DC +1
-      trampleDC = data.trampleDC + 1;
-    }
+    // Save DC is Str-based (10 + ½ HD + Str mod): Augment Summoning's +4 Str adds 2.
+    if (aug && trampleDC) trampleDC += 2;
   }
 
   // Vital Strike: detect from pre-parsed flag or feats string

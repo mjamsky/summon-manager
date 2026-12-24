@@ -905,6 +905,14 @@ suite('Elephant trample');
   eq(app.mkCreature(app.B['elephant'], true).trampleDmg, '2d8+18', 'augmented dice');
 }
 
+// ── Augmented trample DC is Str-based ──
+suite('Augmented trample DC');
+{
+  eq(app.mkCreature(app.B['aurochs'], true).trampleDC, 19, 'aurochs 17 + 2');
+  eq(app.mkCreature(app.B['elephant'], true).trampleDC, 27, 'elephant 25 + 2');
+  eq(app.mkCreature(app.B['aurochs'], false).trampleDC, 17, 'unaugmented unchanged');
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

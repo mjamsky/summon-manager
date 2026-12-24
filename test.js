@@ -896,6 +896,15 @@ suite('Rend Str multiplier');
   app.S.buffs = origBuffs;
 }
 
+// ── Elephant trample parses from statblock text ──
+suite('Elephant trample');
+{
+  const c = app.mkCreature(app.B['elephant'], false);
+  eq(c.trampleDmg, '2d8+15', 'dice');
+  eq(c.trampleDC, 25, 'DC');
+  eq(app.mkCreature(app.B['elephant'], true).trampleDmg, '2d8+18', 'augmented dice');
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

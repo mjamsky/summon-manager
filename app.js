@@ -976,7 +976,7 @@ function mkCreature(bEntry, aug) {
       trampleDC = data.trampleDC || 0;
     } else {
       // Parse from Special_Attacks string: "trample (2d6+9, DC 17)" or "trample (2d8+15; DC 25)"
-      const tm = specials.match(/trample\s*\((\d+d\d+(?:[+-]\d+)?)[,;]\s*DC\s*(\d+)/);
+      const tm = specials.match(/trample\s*\((\d+d\d+(?:[+-]\d+)?)[,;]\s*DC\s*(\d+)/i);
       if (tm) { trampleDmg = tm[1]; trampleDC = +tm[2]; }
     }
     // Adjust DC for augment summoning: +2 Con → +1 to DC (Con-based save DC)

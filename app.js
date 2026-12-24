@@ -656,7 +656,9 @@ function computeRoll(c) {
   // Trample autoRow (when trampling toggle is active)
   if (c.trampling && c.hasTrample && c.rawRoll.trampleRaw) {
     const g = gAuto(c.rawRoll.trampleRaw, c.rawRoll.trampleRawG, c.trampleDmg);
-    autoRows.push(buildAutoRow(g.raw, g.dice, b.d, 'Trample', { isTrample: true, dc: c.trampleDC }));
+    // Trample adds 1½× Str (already in the printed dice), so a Str buff's mod counts at 1½×, not the 1× in b.d.
+    const trampleAdj = strInc(baseStrMod, strModDelta, 1.5) - strModDelta;
+    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + trampleAdj, 'Trample', { isTrample: true, dc: c.trampleDC }));
   }
 
   for (const raw of c.rawRoll.rows) {

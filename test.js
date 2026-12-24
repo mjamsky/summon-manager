@@ -814,6 +814,34 @@ suite('cait sith');
   ok(html.includes("addCompanion('caitsith')"), 'Cait Sith button in Allies row');
 }
 
+// ── Trample adds Str buffs at 1½× ──
+suite('Trample Str multiplier');
+{
+  const origBuffs = { ...app.S.buffs };
+  const trampleDelta = (name, buffs, grow) => {
+    setDice([3]);
+    const c = app.mkCreature(app.B[name.toLowerCase()], false);
+    c.trampling = true;
+    app.preRoll(c);
+    const dmg = () => app.computeRoll(c).autoRows.find(r => r.isTrample).dmg;
+    app.S.buffs = {};
+    const plain = dmg();
+    app.S.buffs = buffs; c.growth = grow;
+    if (grow) c.rawRoll.trampleRawG = c.rawRoll.trampleRaw; // same dice total: compare bonuses only
+    return dmg() - plain;
+  };
+  // Woolly Rhinoceros Str 28 (+9): printed +13 → raged floor(10×1.5) = +15
+  eq(trampleDelta('Woolly Rhinoceros', { rage: true }, false), 2, 'rage, odd Str mod: +2');
+  // Triceratops Str 26 (+8): floor(9×1.5) - 12 = +1
+  eq(trampleDelta('Triceratops', { rage: true }, false), 1, 'rage, even Str mod: +1');
+  // Aurochs Str 23 (+6): Animal Growth +4 mod → 15 - 9 = +6
+  eq(trampleDelta('Aurochs', {}, true), 6, 'Animal Growth: +6');
+  eq(trampleDelta('Aurochs', { rage: true }, true), 7, 'rage + Animal Growth (mod +11): +7');
+  // Non-Str damage bonuses are not multiplied
+  eq(trampleDelta('Aurochs', { prayer: true }, false), 1, 'prayer stays +1');
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

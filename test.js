@@ -814,6 +814,141 @@ suite('cait sith');
   ok(html.includes("addCompanion('caitsith')"), 'Cait Sith button in Allies row');
 }
 
+// ── Trample adds Str buffs at 1½× ──
+suite('Trample Str multiplier');
+{
+  const origBuffs = { ...app.S.buffs };
+  const trampleDelta = (name, buffs, grow) => {
+    setDice([3]);
+    const c = app.mkCreature(app.B[name.toLowerCase()], false);
+    c.trampling = true;
+    app.preRoll(c);
+    const dmg = () => app.computeRoll(c).autoRows.find(r => r.isTrample).dmg;
+    app.S.buffs = {};
+    const plain = dmg();
+    app.S.buffs = buffs; c.growth = grow;
+    if (grow) c.rawRoll.trampleRawG = c.rawRoll.trampleRaw; // same dice total: compare bonuses only
+    return dmg() - plain;
+  };
+  // Woolly Rhinoceros Str 28 (+9): printed +13 → raged floor(10×1.5) = +15
+  eq(trampleDelta('Woolly Rhinoceros', { rage: true }, false), 2, 'rage, odd Str mod: +2');
+  // Triceratops Str 26 (+8): floor(9×1.5) - 12 = +1
+  eq(trampleDelta('Triceratops', { rage: true }, false), 1, 'rage, even Str mod: +1');
+  // Aurochs Str 23 (+6): Animal Growth +4 mod → 15 - 9 = +6
+  eq(trampleDelta('Aurochs', {}, true), 6, 'Animal Growth: +6');
+  eq(trampleDelta('Aurochs', { rage: true }, true), 7, 'rage + Animal Growth (mod +11): +7');
+  // Non-Str damage bonuses are not multiplied
+  eq(trampleDelta('Aurochs', { prayer: true }, false), 1, 'prayer stays +1');
+  app.S.buffs = origBuffs;
+}
+
+// ── Power Attack multiplies on a powerful-charge gore crit ──
+suite('Power Attack crit on powerful charge');
+{
+  const origBuffs = { ...app.S.buffs };
+  app.S.buffs = {};
+  setDice([20]); // every d20 threatens
+  const c = app.mkCreature(app.B['triceratops'], false);
+  app.preRoll(c);
+  c.charging = true;
+  const gore = () => app.computeRoll(c).rows.find(r => r.name.startsWith('gore'));
+  const off = gore();
+  c.powerAttacking = true;
+  const on = gore();
+  ok(on.isCharge && on.critOk, 'charging gore threatens');
+  ok(on.paDmg > 0, 'Power Attack adds damage');
+  eq(on.dmgNoCrit - off.dmgNoCrit, on.paDmg, 'PA once without a crit');
+  eq(on.dmg - off.dmg, on.paDmg * on.cm, 'PA multiplied on the crit');
+  app.S.buffs = origBuffs;
+}
+
+// ── Augment Summoning reaches special-attack damage ──
+suite('Augment Summoning special attacks');
+{
+  const mk = n => app.mkCreature(app.B[n], true);
+  const tr = { 'aurochs':'2d6+12', 'bison':'2d6+15', 'giant stag beetle':'1d6+9', 'woolly rhinoceros':'2d6+16',
+    'triceratops':'1d8+15', 'brachiosaurus':'2d6+22', 'mastodon':'2d8+21' };
+  for (const [n, d] of Object.entries(tr)) eq(mk(n).trampleDmg, d, n + ' augmented trample');
+  eq(mk('constrictor snake').constrictDmg, '1d4+7', 'constrict at 1½×');
+  eq(mk('giant crab').constrictDmg, '1d4+4', 'constrict at 1×');
+  eq(mk('dire ape').rendDmg, '1d4+9', 'rend');
+  eq(mk('crocodile').deathRollDmg, '1d8+9', 'death roll');
+  eq(mk('giant moray eel').gnawDmg, '2d6+12', 'gnaw');
+  eq(mk('lion').rakeAtks[0].dmg, '1d4+7', 'rake damage');
+  eq(mk('lion').rakeAtks[0].bonus, 9, 'rake attack');
+  eq(app.mkCreature(app.B['dire ape'], false).rendDmg, '1d4+6', 'unaugmented unchanged');
+}
+
+// ── Rend adds Str buffs at 1½× ──
+suite('Rend Str multiplier');
+{
+  const origBuffs = { ...app.S.buffs };
+  for (const n of ['dire ape', 'girallon']) {
+    setDice([3]);
+    app.S.buffs = {};
+    const c = app.mkCreature(app.B[n], false);
+    app.preRoll(c);
+    const rend = () => app.computeRoll(c).autoRows.find(r => r.isRend).dmg;
+    const plain = rend();
+    c.growth = true; c.rawRoll.rendRawG = c.rawRoll.rendRaw;
+    eq(rend() - plain, 6, n + ' Animal Growth: +6');
+  }
+  app.S.buffs = origBuffs;
+}
+
+// ── Elephant trample parses from statblock text ──
+suite('Elephant trample');
+{
+  const c = app.mkCreature(app.B['elephant'], false);
+  eq(c.trampleDmg, '2d8+15', 'dice');
+  eq(c.trampleDC, 25, 'DC');
+  eq(app.mkCreature(app.B['elephant'], true).trampleDmg, '2d8+18', 'augmented dice');
+}
+
+// ── Augmented trample DC is Str-based ──
+suite('Augmented trample DC');
+{
+  eq(app.mkCreature(app.B['aurochs'], true).trampleDC, 19, 'aurochs 17 + 2');
+  eq(app.mkCreature(app.B['elephant'], true).trampleDC, 27, 'elephant 25 + 2');
+  eq(app.mkCreature(app.B['aurochs'], false).trampleDC, 17, 'unaugmented unchanged');
+}
+
+// ── Haste keeps a lone attacker's 1½× Power Attack ──
+suite('Power Attack with haste');
+{
+  const origBuffs = { ...app.S.buffs };
+  for (const n of ['bison', 'brachiosaurus']) {
+    const c = app.mkCreature(app.B[n], false);
+    app.preRoll(c);
+    c.powerAttacking = true;
+    app.S.buffs = { haste: true };
+    const rows = app.computeRoll(c).rows;
+    eq(rows.length, 2, n + ' has attack plus haste');
+    for (const r of rows) eq(r.paDmg, c.paX * 3, n + ' ' + r.name + ' PA ×3');
+  }
+  app.S.buffs = origBuffs;
+}
+
+// ── Greater Magic Fang stays on a charging gore ──
+suite('Magic Fang on powerful charge');
+{
+  const origBuffs = { ...app.S.buffs };
+  app.S.buffs = {};
+  setDice([20]);
+  const c = app.mkCreature(app.B['rhinoceros'], false);
+  app.preRoll(c);
+  c.charging = true;
+  const gore = () => app.computeRoll(c).rows.find(r => r.name.startsWith('gore'));
+  const off = gore();
+  app.S.buffs = { gmf: true };
+  const on = gore();
+  ok(on.isCharge && on.critOk && on.gmfHit, 'charging gore threatens with GMF');
+  eq(on.dmgNoCrit - off.dmgNoCrit, 1, 'GMF +1 damage');
+  eq(on.dmg - off.dmg, 2, 'GMF multiplied on the crit');
+  eq(on.dmgMod - off.dmgMod, 1, 'GMF shown in the modifier');
+  app.S.buffs = origBuffs;
+}
+
 // ═══════════════════════════════════════════════════════════════
 //  SUMMARY
 // ═══════════════════════════════════════════════════════════════

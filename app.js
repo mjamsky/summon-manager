@@ -596,7 +596,7 @@ function computeRoll(c) {
     // Count non-auto attacks to determine single vs multi (2x vs 3x)
     const maintainMode2 = c.grappling && S.round > (c.grappleRound || 0);
     const visibleCount = c.rawRoll.rows.filter(raw => {
-      if (raw.isHaste && !b.extra) return false;
+      if (raw.isHaste) return false; // an extra swing, not a second natural weapon
       if (maintainMode2 && !raw.isRake) return false;
       if (raw.isRake && !c.pouncing && !maintainMode2) return false;
       return true;
@@ -606,6 +606,9 @@ function computeRoll(c) {
 
   // Animal Growth: pick the size-stepped auto-damage roll + dice string when active.
   const gAuto = (rawN, rawG, dice) => grow ? { raw: (rawG || rawN), dice: growDice(dice) } : { raw: rawN, dice };
+
+  // Trample and rend add 1½× Str (already in the printed dice), so a Str buff's mod counts at 1½×, not the 1× in b.d.
+  const heavyStrAdj = strInc(baseStrMod, strModDelta, 1.5) - strModDelta;
 
   // Auto-damage rows: constrict (always shown if creature has it)
   if (c.rawRoll.constrictRaw) {
@@ -656,7 +659,7 @@ function computeRoll(c) {
   // Trample autoRow (when trampling toggle is active)
   if (c.trampling && c.hasTrample && c.rawRoll.trampleRaw) {
     const g = gAuto(c.rawRoll.trampleRaw, c.rawRoll.trampleRawG, c.trampleDmg);
-    autoRows.push(buildAutoRow(g.raw, g.dice, b.d, 'Trample', { isTrample: true, dc: c.trampleDC }));
+    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + heavyStrAdj, 'Trample', { isTrample: true, dc: c.trampleDC }));
   }
 
   for (const raw of c.rawRoll.rows) {
@@ -731,7 +734,7 @@ function computeRoll(c) {
   // Rend auto-row at BOTTOM (after rows built so we can reference claw hit count)
   if (c.rawRoll.rendRaw) {
     const g = gAuto(c.rawRoll.rendRaw, c.rawRoll.rendRawG, c.rendDmg);
-    autoRows.push(buildAutoRow(g.raw, g.dice, b.d, 'Rend', { isRend: true }));
+    autoRows.push(buildAutoRow(g.raw, g.dice, b.d + heavyStrAdj, 'Rend', { isRend: true }));
   }
 
   // Web: ranged touch attack row (no damage — entangle on hit)
@@ -791,14 +794,16 @@ function computeRoll(c) {
     const chCritExtra = grow ? (c.rawRoll.chargeCritExtraG || c.rawRoll.chargeCritExtra) : c.rawRoll.chargeCritExtra;
     for (const row of rows) {
       if (row.name.toLowerCase().includes('gore')) {
-        row.dmgNoCrit = Math.max(1, ch.t + b.d + paDmg);
+        const fang = row.gmfHit ? gmfExtra : 0;
+        row.dmgNoCrit = Math.max(1, ch.t + b.d + paDmg + fang);
         row.dmg = row.dmgNoCrit;
         row.dmgDice = chDice;
         row.dmgRolls = ch.r;
-        row.dmgMod = (ch.m || 0) + b.d + paDmg;
+        row.dmgMod = (ch.m || 0) + b.d + paDmg + fang;
         row.isCharge = true;
         if (row.critOk) {
-          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d;
+          // Power Attack is a flat damage bonus, so it multiplies like on the standard crit path.
+          row.dmg = row.dmgNoCrit + (chCritExtra || 0) + b.d + (paDmg + fang) * ((row.cm || 2) - 1);
         }
         break;
       }
@@ -824,6 +829,16 @@ function reroll() {
 // ═══════════════════════════════════════════════════════════════
 //  CREATURE CREATION
 // ═══════════════════════════════════════════════════════════════
+
+// Augment Summoning (+4 Str) on special-attack damage, which the augmented card doesn't restate.
+// The printed modifier shows whether the ability uses 1½× or 1× Str.
+function augDice(dice, str) {
+  const m = String(dice).match(/^(\d+d\d+)([+-]\d+)$/);
+  if (!m) return dice;
+  const base = mod(str);
+  const n = +m[2] + strInc(base, 2, +m[2] === strContrib(base, 1.5) ? 1.5 : 1);
+  return m[1] + (n >= 0 ? '+' : '') + n;
+}
 
 // Extract damage dice string from Special_Attacks text with fallbacks
 function parseAbilityDmg(specials, keyword, opts = {}) {
@@ -873,8 +888,8 @@ function mkCreature(bEntry, aug) {
       const bonusM = rakeStr.match(/([+-]\d+)/);
       const dmgM = rakeStr.match(/(\d+d\d+(?:[+-]\d+)?)/);
       const count = countM ? parseInt(countM[1]) : 2;
-      const bonus = bonusM ? parseInt(bonusM[1]) : 0;
-      const dmgStr = dmgM ? dmgM[1] : '1d4';
+      const bonus = (bonusM ? parseInt(bonusM[1]) : 0) + (aug ? 2 : 0);
+      const dmgStr = dmgM ? (aug ? augDice(dmgM[1], full.Str||10) : dmgM[1]) : '1d4';
       for (let i = 0; i < count; i++) {
         rakeAtks.push({name:`Rake ${i+1}`, bonus, dmg:dmgStr, cr:20, cm:2, sp:['rake']});
       }
@@ -962,17 +977,11 @@ function mkCreature(bEntry, aug) {
       trampleDC = data.trampleDC || 0;
     } else {
       // Parse from Special_Attacks string: "trample (2d6+9, DC 17)" or "trample (2d8+15; DC 25)"
-      const tm = specials.match(/trample\s*\((\d+d\d+(?:[+-]\d+)?)[,;]\s*DC\s*(\d+)/);
+      const tm = specials.match(/trample\s*\((\d+d\d+(?:[+-]\d+)?)[,;]\s*DC\s*(\d+)/i);
       if (tm) { trampleDmg = tm[1]; trampleDC = +tm[2]; }
     }
-    // Adjust DC for augment summoning: +2 Con → +1 to DC (Con-based save DC)
-    if (aug && !data.trampleDC && trampleDC) {
-      // aug already accounted for in pre-parsed data.trampleDC; only adjust if parsing from text
-    }
-    if (aug && data.trampleDC) {
-      // Pre-parsed DC from non-aug stats — augment adds +2 Con, so fort/ref DC +1
-      trampleDC = data.trampleDC + 1;
-    }
+    // Save DC is Str-based (10 + ½ HD + Str mod): Augment Summoning's +4 Str adds 2.
+    if (aug && trampleDC) trampleDC += 2;
   }
 
   // Vital Strike: detect from pre-parsed flag or feats string
@@ -1082,18 +1091,20 @@ function mkCreature(bEntry, aug) {
   const triggers = [];
   if (hasRage) triggers.push({ on:'damage', apply:'rage' });
 
+  const augmented = d => aug ? augDice(d, full.Str||10) : d;
+
   const c = {
     id:`C${nCid++}`, name:data.name, hp:card.HP||10, maxHp:card.HP||10,
     ac:card.AC||10, attacks:parseMelee(card.Melee||base.Melee||''), aug,
     cmb:card.CMB||base.CMB||0, cmd:card.CMD||base.CMD||10,
     fort:card.Fort||base.Fort||0, ref:card.Ref||base.Ref||0, will:card.Will||base.Will||0,
     speed:card.Speed||base.Speed||'30 ft.',
-    specials, hasPounce, hasRake, rakeAtks, constrictDmg,
-    hasRend, rendDmg, hasDeathRoll, deathRollDmg, hasGnaw, gnawDmg,
+    specials, hasPounce, hasRake, rakeAtks, constrictDmg: augmented(constrictDmg),
+    hasRend, rendDmg: augmented(rendDmg), hasDeathRoll, deathRollDmg: augmented(deathRollDmg), hasGnaw, gnawDmg: augmented(gnawDmg),
     hasPowerfulCharge, powerfulChargeDmg, charging:false,
     hasEarthMastery, hasWaterMastery, earthMastery:false, waterMastery:false,
     hasRockThrowing, rockAtk, hasWeb, webAtk,
-    hasTrample, trampleDmg, trampleDC, trampling:false,
+    hasTrample, trampleDmg: augmented(trampleDmg), trampleDC, trampling:false,
     hasVitalStrike, vitalStrikeLevel, vitalStriking:false,
     hasWhirlwind, whirlwindDC, whirlwindDmg, whirlwinding:false,
     hasVortex, vortexDC, vortexDmg, vortexing:false,
